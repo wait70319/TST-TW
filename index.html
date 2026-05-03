@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TDX 轉乘導航｜機場 → 沙鹿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12131a;
+  --surface:#1c1e2a;
+  --surface2:#252838;
+  --border:#2e3250;
+  --accent:#818cf8;
+  --accent2:#a78bfa;
+  --green:#34d399;
+  --orange:#fbbf24;
+  --red:#f87171;
+  --text:#f0f2ff;
+  --muted:#7680a0;
+  --mono:'DM Mono',monospace;
+  --sans:'Noto Sans TC',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+
+/* animated grid bg */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(129,140,248,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(129,140,248,.05) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;z-index:0;
+}
+
+main{position:relative;z-index:1;width:min(900px,calc(100% - 32px));margin:auto;padding:32px 0 80px}
+
+/* HEADER */
+.header{padding:48px 0 32px;text-align:center}
+.header-label{font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:16px;opacity:.8}
+.header h1{font-size:clamp(36px,7vw,64px);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.header h1 span{color:var(--accent)}
+.route-strip{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:15px;padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.tag.metro{border-color:#818cf833;color:var(--accent)}
+.tag.hsr{border-color:#fbbf2433;color:var(--orange)}
+.tag.tra{border-color:#34d39933;color:var(--green)}
+.arrow{color:var(--muted);font-size:16px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:16px;transition:border-color .2s}
+.card:hover{border-color:var(--border);border-color:#2a3f5f}
+.card-title{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:20px}
+
+/* KEY SECTION */
+.key-grid{display:grid;gap:14px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:16px;color:var(--muted);font-family:var(--mono)}
+.field input{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;font-size:17px;font-family:var(--mono);color:var(--text);outline:none;transition:border-color .2s}
+.field input:focus{border-color:var(--accent)}
+.field input::placeholder{color:var(--muted);opacity:.5}
+
+/* BUTTONS */
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{padding:16px 20px;border-radius:12px;border:none;font-size:17px;font-weight:700;cursor:pointer;font-family:var(--sans);transition:all .15s;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:white;opacity:0;transition:opacity .15s}
+.btn:hover::after{opacity:.08}
+.btn-primary{background:var(--accent);color:#0a0b14}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-danger{background:transparent;color:var(--muted);border:1px solid var(--border);font-size:15px;padding:12px 18px}
+.btn-sm-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* STATUS MSG */
+#tokenMsg{font-family:var(--mono);font-size:15px;margin-top:14px;min-height:20px;color:var(--muted)}
+
+/* PARAMS */
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+select{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;font-size:17px;font-family:var(--sans);color:var(--text);outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237680a0' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;padding-right:44px}
+
+/* RESULT AREA */
+#resultCard{border-color:var(--border);transition:border-color .4s}
+#resultCard.ok{border-color:#34d39940;background:linear-gradient(135deg,#0e1f18 0%,var(--surface) 100%)}
+#resultCard.bad{border-color:#f8717140;background:linear-gradient(135deg,#1f0e0e 0%,var(--surface) 100%)}
+#resultCard.loading{border-color:#818cf830}
+
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block;margin-right:8px}
+.status-dot.ok{background:var(--green);box-shadow:0 0 8px var(--green)}
+.status-dot.bad{background:var(--red);box-shadow:0 0 8px var(--red)}
+.status-dot.loading{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.result-time{font-size:clamp(38px,8vw,68px);font-weight:900;letter-spacing:-.04em;line-height:1;margin:12px 0 8px;font-family:var(--mono)}
+.result-sub{font-size:17px;color:var(--muted);line-height:1.7}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:20px}
+.metric-label{font-size:13px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;font-family:var(--mono)}
+.metric-val{font-size:38px;font-weight:900;color:var(--green);font-family:var(--mono);margin-top:8px;line-height:1}
+.metric-unit{font-size:18px;margin-left:2px}
+
+/* ROUTE CARDS */
+.route{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:12px;transition:transform .15s}
+.route:hover{transform:translateY(-1px)}
+.route-header{display:flex;align-items:center;gap:18px;padding:22px 26px;border-bottom:1px solid var(--border)}
+.num{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:20px;font-family:var(--mono);flex-shrink:0}
+.num.metro{background:#818cf815;color:var(--accent);border:1px solid #818cf830}
+.num.hsr{background:#fbbf2415;color:var(--orange);border:1px solid #fbbf2430}
+.num.tra{background:#34d39915;color:var(--green);border:1px solid #34d39930}
+.route-name{font-size:22px;font-weight:900}
+.route-from{font-size:15px;color:var(--muted);margin-top:4px}
+.route-body{padding:22px 26px}
+.big-time{font-family:var(--mono);font-size:clamp(36px,7vw,58px);font-weight:500;letter-spacing:-.02em}
+.route-detail{margin-top:12px;font-size:17px;color:var(--muted);font-family:var(--mono)}
+.route-src{font-size:14px;color:var(--muted);margin-top:10px;opacity:.6}
+
+/* TABLE */
+.table-card h2{font-size:19px;font-weight:700;margin-bottom:16px}
+.tablewrap{overflow-x:auto;margin:-4px}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:16px}
+th{font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;padding:12px 16px;border-bottom:1px solid var(--border);text-align:left;font-weight:500}
+td{padding:12px 16px;border-bottom:1px solid #2e325050;font-family:var(--mono)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#ffffff05}
+.seg-metro{color:var(--accent)}
+.seg-hsr{color:var(--orange)}
+.seg-tra{color:var(--green)}
+
+/* DEBUG */
+.debug-card{display:none}.debug-card.show{display:block}
+.debug-pre{background:#060a12;border:1px solid var(--border);border-radius:12px;padding:16px;font-family:var(--mono);font-size:12px;color:#7a8fa8;max-height:360px;overflow:auto;white-space:pre-wrap;line-height:1.6}
+
+/* COUNT BADGE */
+.count-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.count-badge{font-family:var(--mono);font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--border)}
+.count-badge.metro{color:var(--accent);border-color:#818cf830}
+.count-badge.hsr{color:var(--orange);border-color:#fbbf2430}
+.count-badge.tra{color:var(--green);border-color:#34d39930}
+
+.hide{display:none!important}
+
+/* WARNING NOTICE */
+.notice{background:#ff8c4208;border:1px solid #ff8c4230;border-radius:12px;padding:14px 18px;font-size:13px;color:#ff8c42;margin-bottom:20px;line-height:1.7}
+
+@media(max-width:640px){
+  .param-grid{grid-template-columns:1fr}
+  .btn-row{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr}
+  .route-header{flex-wrap:wrap}
+  .big-time{font-size:36px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<!-- iOS WARNING BANNER -->
+<div id="iosBanner" style="display:none;background:#2d1b00;border:1px solid #fbbf2450;border-radius:16px;padding:22px 24px;margin-bottom:20px;line-height:1.8">
+  <div style="font-size:18px;font-weight:900;color:#fbbf24;margin-bottom:10px">⚠️ iPhone 限制：需改用網址開啟</div>
+  <div style="font-size:15px;color:#d4a847">iOS 系統禁止從本機檔案（file://）發出網路請求，TDX API 無法連線。Android 和電腦沒有此限制。</div>
+  <div style="margin-top:16px;font-size:15px;color:#e8c96a;font-weight:700">✅ 最快解法：上傳到 GitHub Pages（免費）</div>
+  <ol style="margin:10px 0 0 20px;font-size:14px;color:#c4a840;line-height:2.2">
+    <li>電腦開 <b>github.com</b> 登入，點右上 <b>+</b> → New repository（Public）</li>
+    <li>Upload files，把這個 html 上傳並<b>改名為 index.html</b></li>
+    <li>Settings → Pages → Branch: main → Save</li>
+    <li>幾分鐘後出現 <b>https://你的帳號.github.io/repo名/</b>，iPhone 開這網址就正常了 🎉</li>
+  </ol>
+  <div style="margin-top:14px;font-size:13px;color:#8a6a20">金鑰存在瀏覽器 localStorage，不會上傳到 GitHub。</div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-label">TDX 即時轉乘導航 v7</div>
+  <h1>機場 → <span>沙鹿</span></h1>
+  <div class="route-strip">
+    <span class="tag metro">桃園機捷 A12→A18</span>
+    <span class="arrow">›</span>
+    <span class="tag hsr">高鐵 桃園→台中</span>
+    <span class="arrow">›</span>
+    <span class="tag tra">台鐵 新烏日→沙鹿</span>
+  </div>
+</div>
+
+<!-- KEY CARD -->
+<div class="card">
+  <div class="card-title">TDX API 金鑰</div>
+  <div class="key-grid">
+    <div class="field">
+      <label>Client ID</label>
+      <input id="cid" autocomplete="off" placeholder="貼上完整 Client ID">
+    </div>
+    <div class="field">
+      <label>Client Secret</label>
+      <input id="sec" type="password" autocomplete="off" placeholder="Client Secret">
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="saveKey()">儲存金鑰</button>
+    <button class="btn btn-primary" onclick="testToken()">測試 Token</button>
+  </div>
+  <div class="btn-sm-row">
+    <button class="btn btn-danger" onclick="clearKey()">清除金鑰</button>
+    <button class="btn btn-danger" onclick="clearCache()">清除快取</button>
+    <button class="btn btn-danger" onclick="toggleDebug()">除錯面板</button>
+  </div>
+  <div id="tokenMsg"></div>
+</div>
+
+<!-- PARAMS CARD -->
+<div class="card">
+  <div class="card-title">查詢條件</div>
+  <div class="param-grid">
+    <div class="field">
+      <label>查詢日期</label>
+      <input id="date" type="date">
+    </div>
+    <div class="field">
+      <label>抵達 A12 時間</label>
+      <input id="time" type="time">
+    </div>
+    <div class="field">
+      <label>轉乘緩衝時間</label>
+      <select id="buf">
+        <option value="5">5 分｜很趕</option>
+        <option value="8" selected>8 分｜建議</option>
+        <option value="10">10 分｜穩一點</option>
+        <option value="15">15 分｜保守</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>高鐵台中 → 新烏日 步行</label>
+      <select id="walk">
+        <option value="6">6 分鐘</option>
+        <option value="8" selected>8 分鐘</option>
+        <option value="10">10 分鐘</option>
+      </select>
+    </div>
+  </div>
+  <div class="btn-row" style="margin-top:20px">
+    <button class="btn btn-ghost" onclick="setNow()">用現在時間</button>
+    <button class="btn btn-primary" onclick="searchPlan()">🔍 查詢轉乘</button>
+  </div>
+</div>
+
+<!-- DEBUG -->
+<div id="debugCard" class="card debug-card">
+  <div class="card-title">除錯資訊｜站碼：機捷 A12→A18 / 高鐵 1020→1040 / 台鐵 3340→2230</div>
+  <div id="debug" class="debug-pre">（尚無資料）</div>
+</div>
+
+<!-- RESULT -->
+<div id="resultCard" class="card">
+  <div class="card-title"><span class="status-dot" id="dot"></span><span id="statusLabel">尚未查詢</span></div>
+  <div class="result-time" id="resultTime">請輸入金鑰後查詢</div>
+  <div class="result-sub" id="resultSub">TDX 金鑰只存在本機瀏覽器，不會上傳。</div>
+  <div class="metrics hide" id="metrics">
+    <div class="metric">
+      <div class="metric-label">A18 轉高鐵</div>
+      <div class="metric-val" id="mWaitH">—<span class="metric-unit">分</span></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">新烏日轉台鐵</div>
+      <div class="metric-val" id="mWaitT">—<span class="metric-unit">分</span></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">步行估計</div>
+      <div class="metric-val" id="mWalk">—<span class="metric-unit">分</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROUTE CARDS -->
+<div id="routes"></div>
+
+<!-- TABLE -->
+<div class="card table-card">
+  <h2>TDX 回傳班次</h2>
+  <div class="count-row" id="countRow">
+    <span class="count-badge metro" id="cntMetro">機捷 — 筆</span>
+    <span class="count-badge hsr" id="cntHsr">高鐵 — 筆</span>
+    <span class="count-badge tra" id="cntTra">台鐵 — 筆</span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>段落</th><th>車種/車次</th><th>出發</th><th>抵達</th><th>來源</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+<script>
+const API='https://tdx.transportdata.tw/api/basic';
+const TOKEN_URL='https://tdx.transportdata.tw/auth/realms/TDXConnect/protocol/openid-connect/token';
+const cacheMs=5*60*1000;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const now=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function toMin(t){if(!t)return NaN;const m=String(t).match(/(\d{1,2}):(\d{2})/);if(!m)return NaN;return +m[1]*60+ +m[2];}
+function dur(a,b){let x=toMin(b)-toMin(a);if(x<0)x+=1440;return x;}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+let debugLogs=[];
+function log(x){debugLogs.push(typeof x==='string'?x:JSON.stringify(x,null,2));$('debug').textContent=debugLogs.join('\n\n');}
+function toggleDebug(){$('debugCard').classList.toggle('show');}
+function setNow(){$('date').value=today();$('time').value=now();}
+function setToken(msg,ok){const el=$('tokenMsg');el.textContent=msg;el.style.color=ok?'var(--green)':ok===false?'var(--red)':'var(--muted)';}
+function saveKey(){localStorage.setItem('tdx_cid',$('cid').value.trim());localStorage.setItem('tdx_sec',$('sec').value.trim());setToken('金鑰已儲存至本機瀏覽器。',null);}
+function clearKey(){localStorage.removeItem('tdx_cid');localStorage.removeItem('tdx_sec');$('cid').value='';$('sec').value='';setToken('金鑰已清除。',null);}
+function clearCache(){Object.keys(localStorage).filter(k=>k.startsWith('tdx_cache_')||k==='tdx_token').forEach(k=>localStorage.removeItem(k));setToken('TDX 快取已清除。',null);}
+async function getToken(){
+  const cid=($('cid').value||localStorage.getItem('tdx_cid')||'').trim();
+  const sec=($('sec').value||localStorage.getItem('tdx_sec')||'').trim();
+  if(!cid||!sec) throw new Error('請先輸入 TDX Client ID / Secret');
+  if(cid.includes('*')||sec.includes('*')) throw new Error('金鑰不能含 *，請在 TDX 會員中心按「複製」完整金鑰');
+  const old=JSON.parse(localStorage.getItem('tdx_token')||'null');
+  if(old&&old.token&&Date.now()<old.expire) return old.token;
+  const body=new URLSearchParams({grant_type:'client_credentials',client_id:cid,client_secret:sec});
+  const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const text=await r.text();
+  if(!r.ok) throw new Error(`Token HTTP ${r.status}: ${text}`);
+  const j=JSON.parse(text);localStorage.setItem('tdx_token',JSON.stringify({token:j.access_token,expire:Date.now()+Math.max(60,(j.expires_in||3600)-120)*1000}));return j.access_token;
+}
+async function testToken(){try{await getToken();setToken('✓ TDX Token 取得成功',true);}catch(e){setToken('✗ '+e.message,false);}}
+async function api(path){
+  const key='tdx_cache_'+path;const c=JSON.parse(localStorage.getItem(key)||'null');
+  if(c&&Date.now()-c.t<cacheMs){log({cache:path,count:Array.isArray(c.data)?c.data.length:'object'});return c.data;}
+  const token=await getToken();
+  const r=await fetch(API+path,{headers:{Authorization:'Bearer '+token}});
+  const text=await r.text();
+  if(!r.ok) throw new Error(`HTTP ${r.status}: ${path} ${text.slice(0,300)}`);
+  const data=JSON.parse(text);localStorage.setItem(key,JSON.stringify({t:Date.now(),data}));log({ok:path,count:Array.isArray(data)?data.length:'object'});return data;
+}
+async function firstOk(paths){let last;for(const p of paths){try{return await api(p)}catch(e){last=e;log(e.message)}}throw last;}
+function readTime(obj,keys){
+  if(!obj)return '';
+  for(const k of keys){const v=obj[k];if(v&&typeof v==='string'&&/\d{1,2}:\d{2}/.test(v))return v.match(/\d{1,2}:\d{2}/)[0];if(v&&typeof v==='object'){const n=readTime(v,['DepartureTime','ArrivalTime','StartTime','EndTime','Time']);if(n)return n;}}
+  return '';
+}
+function getName(x){return x?.TrainTypeName?.Zh_tw||x?.TrainTypeName||x?.TrainTypeCode||x?.TrainTypeID||x?.TrainNo||x?.TrainID||''}
+function normMetro(raw){
+  const out=[];
+  for(const x of raw||[]){
+    const sts=x.Timetables||x.TimeTables||x.StationTimetables||x.StationTimeTables||[];
+    for(const t of sts){const dep=readTime(t,['DepartureTime','DepartueTime','ArrivalTime']);const arrMin=toMin(dep)+19;if(dep)out.push({seg:'桃機捷',no:x.LineID||x.Direction||'普通車',type:x.RouteName?.Zh_tw||x.TrainTypeName?.Zh_tw||'普通車',dep,arr:`${pad(Math.floor(arrMin/60)%24)}:${pad(arrMin%60)}`,src:'TDX'});}
+  }
+  return unique(out).sort((a,b)=>toMin(a.dep)-toMin(b.dep));
+}
+function normOD(raw,seg){
+  const out=[];
+  for(const x of raw||[]){
+    const t=x.DailyTrainInfo||x.TrainInfo||x.GeneralTrainInfo||x;
+    const stop=x.StopTimes||x.TrainStopTimes||x.StopTime||[];
+    const origin=x.OriginStopTime||x.OriginStationStopTime||x.DepartureStopTime||x.StartStopTime||{};
+    const dest=x.DestinationStopTime||x.DestinationStationStopTime||x.ArrivalStopTime||x.EndStopTime||{};
+    const dep=readTime(origin,['DepartureTime','ArrivalTime','Time'])||readTime(x,['DepartureTime','OriginStationDepartureTime','StartTime'])||readTime(stop[0]||{},['DepartureTime','ArrivalTime']);
+    const arr=readTime(dest,['ArrivalTime','DepartureTime','Time'])||readTime(x,['ArrivalTime','DestinationStationArrivalTime','EndTime'])||readTime(stop[stop.length-1]||{},['ArrivalTime','DepartureTime']);
+    const no=t.TrainNo||t.TrainID||x.TrainNo||x.TrainID||'';
+    const type=getName(t)||no||x.TrainTypeName?.Zh_tw||x.TrainTypeName||'';
+    if(dep&&arr)out.push({seg,no:no||type,type:type||no,dep,arr,src:'TDX'});
+  }
+  return unique(out).sort((a,b)=>toMin(a.dep)-toMin(b.dep));
+}
+function unique(list){const m=new Map();for(const x of list){const k=[x.seg,x.no,x.dep,x.arr].join('|');if(!m.has(k))m.set(k,x)}return[...m.values()]}
+async function getMetro(){return normMetro(await api("/v2/Rail/Metro/StationTimeTable/TYMC?$filter=StationID%20eq%20'A12'&$format=JSON"));}
+async function getHSR(date){return normOD(await firstOk([`/v2/Rail/THSR/DailyTimetable/OD/1020/to/1040/${date}?$format=JSON`,`/v3/Rail/THSR/DailyTimetable/OD/1020/to/1040/${date}?$format=JSON`,`/v2/Rail/THSR/DailyTimetable/OD/04/to/07/${date}?$format=JSON`]),'高鐵');}
+async function getTRA(date){
+  const paths=[`/v2/Rail/TRA/DailyTimetable/OD/3340/to/2230/${date}?$format=JSON`,`/v3/Rail/TRA/DailyTimetable/OD/3340/to/2230/${date}?$format=JSON`];
+  const raw=await firstOk(paths);
+  const od=normOD(raw,'台鐵');
+  log({traRaw:Array.isArray(raw)?raw.length:'object',traParsed:od.length});
+  if(od.length)return od;
+  throw new Error('TDX 台鐵有回傳資料，但解析不到時間。請打開除錯面板回報。');
+}
+function next(list,min){return list.find(x=>toMin(x.dep)>=min)}
+
+function setStatus(type,label){
+  const dot=$('dot');
+  dot.className='status-dot'+( type?' '+type:'');
+  $('statusLabel').textContent=label;
+  $('resultCard').className='card'+(type?' '+type:'');
+}
+
+function renderTable(all){
+  $('cntMetro').textContent=`機捷 ${all.metro.length} 筆`;
+  $('cntHsr').textContent=`高鐵 ${all.hsr.length} 筆`;
+  $('cntTra').textContent=`台鐵 ${all.tra.length} 筆`;
+  const segClass={桃機捷:'metro',高鐵:'hsr',台鐵:'tra'};
+  const rows=[...all.metro,...all.hsr,...all.tra].slice(0,180).map(x=>`<tr><td class="seg-${segClass[x.seg]||''}">${esc(x.seg)}</td><td>${esc(x.type||x.no)}</td><td>${esc(x.dep)}</td><td>${esc(x.arr)}</td><td>${esc(x.src)}</td></tr>`).join('');
+  $('tbody').innerHTML=rows;
+}
+
+function routeCard(n,cls,title,from,x){
+  return `<div class="route">
+    <div class="route-header">
+      <div class="num ${cls}">${n}</div>
+      <div><div class="route-name">${title}</div><div class="route-from">${esc(from)}</div></div>
+    </div>
+    <div class="route-body">
+      <div class="big-time">${esc(x.dep)} → ${esc(x.arr)}</div>
+      <div class="route-detail">${esc(x.type||x.no)}${x.no&&x.no!==x.type?' ｜ 車次 '+esc(x.no):''} ｜ 行車 ${dur(x.dep,x.arr)} 分</div>
+      <div class="route-src">資料來源：${esc(x.src)}</div>
+    </div>
+  </div>`;
+}
+
+async function searchPlan(){
+  debugLogs=[];$('debug').textContent='';
+  setStatus('loading','查詢中…');
+  $('resultTime').textContent='正在呼叫 TDX API';
+  $('resultSub').textContent='請稍候，正在取得即時時刻表。';
+  $('metrics').classList.add('hide');
+  $('routes').innerHTML='';$('tbody').innerHTML='';
+  try{
+    const date=$('date').value||today(),start=$('time').value||now(),buffer=+$('buf').value,walk=+$('walk').value;
+    const [metro,hsr,tra]=await Promise.all([getMetro(),getHSR(date),getTRA(date)]);
+    renderTable({metro,hsr,tra});
+    const m=next(metro,toMin(start));if(!m)throw new Error('TDX 沒有可銜接的機捷班次');
+    const h=next(hsr,toMin(m.arr)+buffer);if(!h)throw new Error('TDX 沒有可銜接的高鐵班次');
+    const t=next(tra,toMin(h.arr)+walk+buffer);if(!t)throw new Error('TDX 沒有可銜接的台鐵班次');
+    const total=dur(start,t.arr),waitH=toMin(h.dep)-toMin(m.arr),waitT=toMin(t.dep)-toMin(h.arr)-walk;
+    setStatus('ok','建議搭乘方案');
+    $('resultTime').textContent=`${start} 查詢，預估 ${t.arr} 抵達沙鹿`;
+    $('resultSub').textContent=`機捷 ${m.dep} 出發 → 高鐵 ${h.dep} → 台鐵 ${t.dep}。全程約 ${Math.floor(total/60)} 小時 ${total%60} 分。`;
+    $('mWaitH').innerHTML=waitH+'<span class="metric-unit">分</span>';
+    $('mWaitT').innerHTML=waitT+'<span class="metric-unit">分</span>';
+    $('mWalk').innerHTML=walk+'<span class="metric-unit">分</span>';
+    $('metrics').classList.remove('hide');
+    $('routes').innerHTML=routeCard(1,'metro','桃園機捷','A12 機場第一航廈 → A18 高鐵桃園站',m)+routeCard(2,'hsr','台灣高鐵','高鐵桃園 → 高鐵台中',h)+routeCard(3,'tra','台鐵區間','新烏日 → 沙鹿',t);
+  }catch(e){
+    setStatus('bad','查詢失敗');
+    $('resultTime').textContent=esc(e.message);
+    $('resultSub').textContent='請打開「除錯面板」查看 TDX 回傳細節，或檢查金鑰是否正確。';
+    log('錯誤：'+e.message);
+  }
+}
+// iOS detection added
+(function init(){
+  $('date').value=today();$('time').value=now();
+  $('cid').value=localStorage.getItem('tdx_cid')||'';
+  $('sec').value=localStorage.getItem('tdx_sec')||'';
+  const isIOS=/iP(hone|ad|od)/i.test(navigator.userAgent);
+  const isFile=location.protocol==='file:';
+  if(isIOS&&isFile){
+    $('iosBanner').style.display='block';
+    setToken('⚠️ iPhone 本機檔案限制無法連網，請見上方說明',false);
+  }
+})();
+</script>
+</body>
+</html>

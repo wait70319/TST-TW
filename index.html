@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>交通即時轉乘｜桃園機場 ⇄ 沙鹿</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #F1F5F9;
+  --bg: #EEF2F6;
   --surface: #FFFFFF;
+  --surface-glass: rgba(255, 255, 255, 0.85);
   --surface-sub: #F8FAFC;
   --border: #E2E8F0;
   --border-strong: #CBD5E1;
@@ -17,18 +18,24 @@
   --text-sub: #475569;
   --text-muted: #94A3B8;
 
-  /* 運具專屬識別色 */
+  /* 運具三原色系統 */
   --metro: #7C3AED;
+  --metro-light: #8B5CF6;
   --metro-bg: #F5F3FF;
   --metro-bd: #DDD6FE;
+  --metro-glow: rgba(124, 58, 237, 0.16);
 
   --hsr: #EA580C;
+  --hsr-light: #F97316;
   --hsr-bg: #FFF7ED;
   --hsr-bd: #FED7AA;
+  --hsr-glow: rgba(234, 88, 12, 0.16);
 
   --tra: #0284C7;
+  --tra-light: #0EA5E9;
   --tra-bg: #F0F9FF;
   --tra-bd: #BAE6FD;
+  --tra-glow: rgba(2, 132, 199, 0.16);
 
   --ok: #059669;
   --ok-bg: #ECFDF5;
@@ -38,37 +45,46 @@
   --err-bg: #FEF2F2;
   --err-bd: #FECACA;
 
-  --primary: #1E293B;
-  --primary-hover: #0F172A;
-
+  --primary: #0F172A;
   --mono: 'JetBrains Mono', monospace;
   --sans: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
-  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.12);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.08) 0%, transparent 38%),
+    radial-gradient(circle at 88% 15%, rgba(234, 88, 12, 0.07) 0%, transparent 38%),
+    radial-gradient(circle at 50% 85%, rgba(2, 132, 199, 0.07) 0%, transparent 45%),
+    radial-gradient(#CBD5E1 0.85px, transparent 0.85px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
   color: var(--text);
   font-family: var(--sans);
   min-height: 100vh;
   padding-top: env(safe-area-inset-top);
-  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
 }
 
-/* 頂部導覽列 */
+/* 毛玻璃頂部導覽列 */
 .topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
 }
 .topbar-inner {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 14px 18px;
+  padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,28 +93,39 @@ body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 }
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #7C3AED 0%, #EA580C 52%, #0284C7 100%);
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #6D28D9 0%, #EA580C 52%, #0284C7 100%);
   color: #fff;
   display: grid;
   place-items: center;
-  font-weight: 900;
-  font-size: 16px;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28);
+  position: relative;
+  overflow: hidden;
+}
+.brand-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, transparent 60%);
 }
 .brand-title {
   font-size: 19px;
   font-weight: 900;
   letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #0F172A 0%, #334155 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 .brand-sub {
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 700;
   font-family: var(--mono);
+  letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 .top-actions {
@@ -106,128 +133,151 @@ body {
   gap: 8px;
 }
 .icon-pill {
-  background: var(--surface-sub);
+  background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text-sub);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 7px 13px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .icon-pill:hover {
   border-color: var(--border-strong);
   color: var(--text);
+  transform: translateY(-1px);
 }
 .dot-indicator {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--text-muted);
+  transition: all 0.25s;
 }
-.dot-indicator.connected { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
-.dot-indicator.error { background: var(--err); }
+.dot-indicator.connected {
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-bg);
+}
+.dot-indicator.error {
+  background: var(--err);
+  box-shadow: 0 0 0 3px var(--err-bg);
+}
 
 /* 主容器 */
 main {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 18px 16px 0;
+  padding: 20px 16px 0;
 }
 
-/* 卡片共用 */
+/* 通用高級白卡 */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 22px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-md);
 }
 
-/* 方向切換看板 */
+/* 航線起訖英雄看板 */
 .route-hero {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--border-strong);
+  margin-bottom: 18px;
 }
-.station-box {
-  flex: 1;
-}
+.station-box { flex: 1; }
 .station-box.right { text-align: right; }
 .station-role {
+  display: inline-block;
   font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  margin-bottom: 2px;
+  font-weight: 800;
+  color: var(--text-sub);
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
 }
 .station-name {
-  font-size: clamp(22px, 5vw, 28px);
+  font-size: clamp(22px, 5vw, 30px);
   font-weight: 900;
   color: var(--text);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 .station-code {
   font-size: 12px;
   font-family: var(--mono);
-  color: var(--text-sub);
-  margin-top: 2px;
+  color: var(--text-muted);
+  margin-top: 4px;
 }
+
 .swap-circle {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: var(--surface-sub);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F1F5F9 100%);
   border: 1px solid var(--border-strong);
   color: var(--text);
-  font-size: 18px;
-  font-weight: 700;
   cursor: pointer;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: transform 0.2s, background 0.15s;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, border-color 0.2s;
 }
 .swap-circle:hover {
-  background: #E2E8F0;
-  transform: rotate(180deg);
+  border-color: var(--tra);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.18);
+  transform: rotate(180deg) scale(1.05);
 }
 
-/* 三段運具路徑條 */
-.leg-badges {
+/* 三段路徑視覺導引條 */
+.leg-track {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
   gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
 }
 .leg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   padding: 5px 10px;
   border-radius: 8px;
-  border: 1px solid transparent;
 }
-.leg-pill.metro { background: var(--metro-bg); color: var(--metro); border-color: var(--metro-bd); }
-.leg-pill.hsr { background: var(--hsr-bg); color: var(--hsr); border-color: var(--hsr-bd); }
-.leg-pill.tra { background: var(--tra-bg); color: var(--tra); border-color: var(--tra-bd); }
-.leg-sep { color: var(--text-muted); font-size: 13px; font-weight: 700; }
+.leg-pill.metro { background: var(--metro-bg); color: var(--metro); border: 1px solid var(--metro-bd); }
+.leg-pill.hsr { background: var(--hsr-bg); color: var(--hsr); border: 1px solid var(--hsr-bd); }
+.leg-pill.tra { background: var(--tra-bg); color: var(--tra); border: 1px solid var(--tra-bd); }
+.leg-arrow {
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-weight: 700;
+}
 
 /* 表單控制項 */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 14px;
 }
 .field {
   display: flex;
@@ -238,40 +288,37 @@ main {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-sub);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 input[type="date"], input[type="time"], input[type="text"], input[type="password"], select {
   width: 100%;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-size: 15px;
   font-family: var(--sans);
-  font-weight: 500;
+  font-weight: 600;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 input[type="date"], input[type="time"], input[type="password"] { font-family: var(--mono); }
 input:focus, select:focus {
   border-color: var(--tra);
-  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.14);
 }
 
-/* 時間微調快捷列 */
+/* 時間快捷微調列 */
 .quick-time-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 12px;
 }
 .chip-btn {
-  flex: 1;
-  padding: 7px 6px;
-  border-radius: 8px;
+  padding: 8px 6px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-sub);
   color: var(--text-sub);
@@ -284,33 +331,57 @@ input:focus, select:focus {
 .chip-btn:hover {
   background: #E2E8F0;
   color: var(--text);
+  border-color: var(--border-strong);
 }
 
-/* 主按鈕 */
+/* 漸層流光查詢主按鈕 */
 .btn-submit {
   width: 100%;
-  margin-top: 16px;
-  height: 48px;
-  border-radius: 12px;
+  margin-top: 18px;
+  height: 52px;
+  border-radius: 14px;
   border: none;
-  background: var(--primary);
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #0369A1 100%);
   color: #fff;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background 0.15s, transform 0.1s;
+  box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.32);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.2s;
 }
-.btn-submit:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-submit::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  transition: left 0.6s ease;
+}
+.btn-submit:hover:not(:disabled)::before { left: 140%; }
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -4px rgba(2, 132, 199, 0.35);
+}
 .btn-submit:active:not(:disabled) { transform: scale(0.99); }
-.btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* API 金鑰設定面板 */
-.api-drawer { display: none; }
-.api-drawer.open { display: block; }
+/* API 金鑰抽屜 */
+.api-drawer {
+  display: none;
+  border: 1px solid #CBD5E1;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+}
+.api-drawer.open {
+  display: block;
+  animation: fadeSlideDown 0.25s ease;
+}
 .api-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -325,20 +396,22 @@ input:focus, select:focus {
 }
 .btn-sec {
   padding: 9px 14px;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.15s;
 }
-.btn-sec:hover { background: var(--surface-sub); }
+.btn-sec:hover { background: #F1F5F9; }
 .btn-sec.primary {
   background: var(--tra);
   border-color: var(--tra);
   color: #fff;
 }
+.btn-sec.primary:hover { background: #0369A1; }
 .btn-sec.danger { color: var(--err); border-color: var(--err-bd); }
 .status-msg {
   margin-top: 10px;
@@ -347,43 +420,75 @@ input:focus, select:focus {
   color: var(--text-sub);
 }
 
-/* 總覽結果卡片 */
-.summary-banner {
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 16px;
+/* 實體乘車票券總覽看板 (Boarding Pass Style) */
+.ticket-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
 }
-.summary-banner.ok {
+.ticket-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--metro) 0%, var(--hsr) 50%, var(--tra) 100%);
+}
+.ticket-card.ok {
   border-color: var(--ok-bd);
-  background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 45%);
+  background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 35%);
 }
-.summary-banner.bad {
+.ticket-card.bad {
   border-color: var(--err-bd);
-  background: var(--err-bg);
+  background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 45%);
+}
+.ticket-card.bad::before { background: var(--err); }
+
+.ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
 }
 .summary-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 700;
-  padding: 4px 10px;
+  font-weight: 800;
+  padding: 4px 11px;
   border-radius: 999px;
   background: var(--surface-sub);
   color: var(--text-sub);
-  margin-bottom: 10px;
+  border: 1px solid var(--border);
 }
-.summary-banner.ok .summary-badge { background: var(--ok-bg); color: var(--ok); }
-.summary-banner.bad .summary-badge { background: #FEE2E2; color: var(--err); }
+.ticket-card.ok .summary-badge {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-bd);
+}
+.ticket-card.bad .summary-badge {
+  background: #FEE2E2;
+  color: var(--err);
+  border-color: var(--err-bd);
+}
+.ticket-date-tag {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
 
 .summary-headline {
-  font-size: clamp(22px, 5vw, 30px);
+  font-size: clamp(23px, 5.2vw, 32px);
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1.25;
+  color: var(--text);
 }
 .summary-desc {
   font-size: 14px;
@@ -391,53 +496,138 @@ input:focus, select:focus {
   margin-top: 6px;
   line-height: 1.6;
 }
+
+/* 行程時間佔比視覺條 */
+.ratio-bar-wrap {
+  margin-top: 16px;
+}
+.ratio-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  display: flex;
+  overflow: hidden;
+  gap: 2px;
+  padding: 1px;
+}
+.ratio-seg { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+.ratio-seg.metro { background: var(--metro); }
+.ratio-seg.hsr { background: var(--hsr); }
+.ratio-seg.tra { background: var(--tra); }
+.ratio-seg.wait { background: #CBD5E1; }
+.ratio-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* 票券虛線撕裂分隔 */
+.ticket-divider {
+  position: relative;
+  border-top: 2px dashed var(--border);
+  margin: 18px -24px;
+}
+.ticket-divider::before, .ticket-divider::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.ticket-divider::before { left: -11px; }
+.ticket-divider::after { right: -11px; }
+
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-top: 16px;
 }
 .kpi-box {
   background: var(--surface-sub);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 12px 10px;
   text-align: center;
 }
 .kpi-title { font-size: 11px; font-weight: 700; color: var(--text-sub); }
-.kpi-num { font-size: 22px; font-weight: 800; font-family: var(--mono); color: var(--text); margin-top: 4px; }
-.kpi-num span { font-size: 12px; font-weight: 600; color: var(--text-sub); margin-left: 2px; }
+.kpi-num { font-size: 23px; font-weight: 900; font-family: var(--mono); color: var(--text); margin-top: 4px; }
+.kpi-num span { font-size: 12px; font-weight: 700; color: var(--text-sub); margin-left: 2px; }
 
-/* 垂直時間軸轉乘步驟 */
+/* 候補班次提示框 */
+.backup-panel {
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.75;
+}
+
+/* 骨架屏載入效果 */
+.skeleton-wrap { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+.skeleton-card {
+  height: 112px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #FFFFFF 25%, #F1F5F9 50%, #FFFFFF 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite linear;
+  border: 1px solid var(--border);
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* 垂直轉乘時間軸 */
 .timeline {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .step-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left-width: 5px;
-  border-radius: 16px;
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.step-card.metro { border-left-color: var(--metro); }
-.step-card.hsr { border-left-color: var(--hsr); }
-.step-card.tra { border-left-color: var(--tra); }
+.step-card:nth-child(1) { animation-delay: 0.05s; }
+.step-card:nth-child(3) { animation-delay: 0.16s; }
+.step-card:nth-child(5) { animation-delay: 0.27s; }
+
+.step-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 6px;
+}
+.step-card.metro::before { background: linear-gradient(180deg, var(--metro), var(--metro-light)); }
+.step-card.hsr::before { background: linear-gradient(180deg, var(--hsr), var(--hsr-light)); }
+.step-card.tra::before { background: linear-gradient(180deg, var(--tra), var(--tra-light)); }
 
 .step-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .step-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
 }
 .step-card.metro .step-tag { background: var(--metro-bg); color: var(--metro); }
 .step-card.hsr .step-tag { background: var(--hsr-bg); color: var(--hsr); }
@@ -448,76 +638,106 @@ input:focus, select:focus {
   font-family: var(--mono);
   font-weight: 700;
   color: var(--text-sub);
+  background: var(--surface-sub);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
 }
 .step-times {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   font-family: var(--mono);
 }
 .t-big {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 800;
   color: var(--text);
+  letter-spacing: -0.02em;
 }
-.t-arrow {
+.t-line {
+  flex: 1;
+  max-width: 64px;
+  height: 2px;
+  background: var(--border-strong);
+  position: relative;
+}
+.t-line::after {
+  content: '▶';
+  position: absolute;
+  right: -4px;
+  top: -7px;
+  font-size: 10px;
   color: var(--text-muted);
-  font-size: 18px;
 }
 .step-station {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-sub);
-  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 8px;
 }
 .step-meta {
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-sub);
   margin-top: 4px;
   font-family: var(--mono);
 }
 
-/* 轉乘銜接連接器 */
+/* 轉乘銜接動態節點 */
 .transfer-connector {
   display: flex;
   align-items: center;
-  padding: 8px 0 8px 22px;
-  gap: 10px;
+  padding: 6px 0 6px 26px;
+  gap: 12px;
+  opacity: 0;
+  animation: fadeSlideUp 0.35s ease forwards;
+}
+.transfer-connector:nth-child(2) { animation-delay: 0.1s; }
+.transfer-connector:nth-child(4) { animation-delay: 0.21s; }
+
+.connector-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.connector-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #F59E0B;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
 }
 .connector-line {
   width: 2px;
-  height: 28px;
-  background: var(--border-strong);
-  border-radius: 2px;
+  height: 24px;
+  background: repeating-linear-gradient(180deg, #CBD5E1 0, #CBD5E1 4px, transparent 4px, transparent 8px);
 }
 .connector-pill {
-  background: #FEF3C7;
+  background: #FFFBEB;
   border: 1px solid #FDE68A;
   color: #92400E;
   font-size: 12px;
-  font-weight: 700;
-  padding: 5px 12px;
+  font-weight: 800;
+  padding: 6px 13px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  box-shadow: var(--shadow-sm);
 }
 .connector-pill.tight {
-  background: #FEE2E2;
+  background: #FEF2F2;
   border-color: #FECACA;
   color: #991B1B;
 }
-
-/* 候補班次提示 */
-.backup-panel {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--surface-sub);
-  border: 1px dashed var(--border-strong);
-  font-size: 13px;
-  color: var(--text-sub);
-  line-height: 1.7;
+.connector-pill.tight .pulse-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #DC2626;
+  animation: pulseAlert 1.2s infinite;
+}
+@keyframes pulseAlert {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.4; }
 }
 
 /* 時刻表總表 */
@@ -529,20 +749,21 @@ input:focus, select:focus {
   gap: 10px;
   margin-bottom: 14px;
 }
-.table-header h3 { font-size: 16px; font-weight: 800; }
+.table-header h3 { font-size: 16px; font-weight: 900; }
 .filter-tabs {
   display: flex;
   gap: 6px;
 }
 .tab-btn {
-  padding: 5px 11px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface-sub);
   color: var(--text-sub);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.15s;
 }
 .tab-btn.active {
   background: var(--primary);
@@ -554,7 +775,7 @@ input:focus, select:focus {
   max-height: 420px;
   overflow-y: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 table {
   width: 100%;
@@ -567,24 +788,26 @@ th {
   top: 0;
   background: var(--surface-sub);
   color: var(--text-sub);
-  font-weight: 700;
-  padding: 10px 12px;
+  font-weight: 800;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--border);
   z-index: 2;
 }
 td {
-  padding: 10px 12px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--border);
   font-family: var(--mono);
 }
 tr:last-child td { border-bottom: none; }
-tr.picked { background: #FEF9C3; font-weight: 700; }
+tr:hover td { background: #F8FAFC; }
+tr.picked td { background: #FEF9C3; font-weight: 800; color: #713F12; }
+
 .badge-seg {
   display: inline-block;
-  padding: 2px 7px;
-  border-radius: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   font-family: var(--sans);
 }
 .badge-seg.metro { background: var(--metro-bg); color: var(--metro); }
@@ -610,9 +833,20 @@ tr.picked { background: #FEF9C3; font-weight: 700; }
 
 .hide { display: none !important; }
 
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 600px) {
   .form-grid, .api-grid { grid-template-columns: 1fr; }
-  .t-big { font-size: 24px; }
+  .t-big { font-size: 25px; }
+  .ticket-card { padding: 18px 18px; }
+  .ticket-divider { margin: 16px -18px; }
 }
 </style>
 </head>
@@ -621,10 +855,14 @@ tr.picked { background: #FEF9C3; font-weight: 700; }
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-icon">轉</div>
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+        </svg>
+      </div>
       <div>
         <div class="brand-title">交通即時轉乘</div>
-        <div class="brand-sub">TDX REALTIME TRANSIT</div>
+        <div class="brand-sub">TDX LIVE TIMETABLE</div>
       </div>
     </div>
     <div class="top-actions">
@@ -642,7 +880,7 @@ tr.picked { background: #FEF9C3; font-weight: 700; }
   <div id="iosBanner" class="card hide" style="background:#FFFBEB;border-color:#FDE68A;">
     <div style="font-weight:800;color:#B45309;margin-bottom:6px;">⚠️ iPhone 本機檔案限制</div>
     <div style="font-size:13px;color:#92400E;line-height:1.6;">
-      iOS Safari 禁止從本機檔案（file://）呼叫 TDX API。請將此檔案上傳至 GitHub Pages 或靜態網頁空間以 HTTPS 開啟即可正常連線。
+      iOS Safari 禁止從本機檔案（file://）發出網路請求，TDX API 無法連線。請將此檔案上傳至 GitHub Pages 以 HTTPS 網址開啟即可正常運作。
     </div>
   </div>
 
@@ -675,23 +913,27 @@ tr.picked { background: #FEF9C3; font-weight: 700; }
   <section class="card">
     <div class="route-hero">
       <div class="station-box">
-        <div class="station-role">出發起點</div>
+        <span class="station-role">出發起點</span>
         <div class="station-name" id="lblFrom">桃園機場 A12</div>
         <div class="station-code" id="codeFrom">機場第一航廈站</div>
       </div>
-      <button class="swap-circle" onclick="toggleDirection()" title="切換去程 / 回程">⇄</button>
+      <button class="swap-circle" onclick="toggleDirection()" title="切換去程 / 回程">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/>
+        </svg>
+      </button>
       <div class="station-box right">
-        <div class="station-role">抵達終點</div>
+        <span class="station-role">抵達終點</span>
         <div class="station-name" id="lblTo">台鐵沙鹿站</div>
         <div class="station-code" id="codeTo">海線鐵路（2230）</div>
       </div>
     </div>
 
-    <div class="leg-badges" id="legBadges">
+    <div class="leg-track" id="legBadges">
       <span class="leg-pill metro">桃機捷 A12 → A18</span>
-      <span class="leg-sep">→</span>
+      <span class="leg-arrow">›</span>
       <span class="leg-pill hsr">高鐵 桃園 → 台中</span>
-      <span class="leg-sep">→</span>
+      <span class="leg-arrow">›</span>
       <span class="leg-pill tra">台鐵 新烏日 → 沙鹿</span>
     </div>
 
@@ -731,15 +973,29 @@ tr.picked { background: #FEF9C3; font-weight: 700; }
     </div>
 
     <button id="btnSearch" class="btn-submit" onclick="searchPlan()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
       <span>查詢最佳轉乘班次</span>
     </button>
   </section>
 
-  <!-- 查詢總覽結果 -->
-  <section id="summaryBanner" class="summary-banner">
-    <div class="summary-badge" id="statusBadge">等待查詢</div>
+  <!-- 票券造型總覽結果 -->
+  <section id="summaryBanner" class="ticket-card">
+    <div class="ticket-top">
+      <span class="summary-badge" id="statusBadge">等待查詢</span>
+      <span class="ticket-date-tag" id="ticketDateTag"></span>
+    </div>
     <div class="summary-headline" id="resultTitle">設定條件後點擊查詢</div>
     <div class="summary-desc" id="resultSub">系統將即時向 TDX 取得機捷、高鐵與台鐵當日時刻表，自動計算無縫轉乘方案。</div>
+
+    <!-- 行程時間佔比條 -->
+    <div id="ratioWrap" class="ratio-bar-wrap hide">
+      <div class="ratio-bar" id="ratioBar"></div>
+      <div class="ratio-legend" id="ratioLegend"></div>
+    </div>
+
+    <div id="ticketDivider" class="ticket-divider hide"></div>
 
     <div class="kpi-strip hide" id="kpiStrip">
       <div class="kpi-box">
@@ -758,6 +1014,13 @@ tr.picked { background: #FEF9C3; font-weight: 700; }
 
     <div id="backupPanel" class="backup-panel hide"></div>
   </section>
+
+  <!-- 載入骨架屏 -->
+  <div id="skeletonLoader" class="skeleton-wrap hide">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+  </div>
 
   <!-- 垂直轉乘時間軸 -->
   <section id="timeline" class="timeline"></section>
@@ -806,11 +1069,17 @@ const getNow = () => {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-let direction = 'outbound'; // outbound: 機場 -> 沙鹿, inbound: 沙鹿 -> 機場
+let direction = 'outbound';
 let lastFetchedAll = [];
 let lastPickedSet = new Set();
 let currentFilter = 'ALL';
 let debugLogs = [];
+
+const SVG_ICONS = {
+  metro: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 11h16M12 3v8M8 19l-2 3M16 19l2 3"/><circle cx="8.5" cy="15" r="1"/><circle cx="15.5" cy="15" r="1"/></svg>`,
+  hsr: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 16h13c2.8 0 5-2.2 5-5 0-2.2-1.4-4.1-3.5-4.7L11 4H3v12z"/><path d="M3 11h17M7 16v3M14 16v3"/></svg>`,
+  tra: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="2" width="14" height="16" rx="2"/><path d="M5 10h14M9 18l-2 4M15 18l2 4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>`
+};
 
 const ROUTE_CONFIG = {
   outbound: {
@@ -818,11 +1087,11 @@ const ROUTE_CONFIG = {
     toName: '台鐵沙鹿站', toSub: '海線鐵路（2230）',
     timeLabel: '抵達 A12 月台時間',
     badges: `
-      <span class="leg-pill metro">桃機捷 A12 → A18</span>
-      <span class="leg-sep">→</span>
-      <span class="leg-pill hsr">高鐵 桃園 → 台中</span>
-      <span class="leg-sep">→</span>
-      <span class="leg-pill tra">台鐵 新烏日 → 沙鹿</span>`,
+      <span class="leg-pill metro">${SVG_ICONS.metro} 桃機捷 A12 → A18</span>
+      <span class="leg-arrow">›</span>
+      <span class="leg-pill hsr">${SVG_ICONS.hsr} 高鐵 桃園 → 台中</span>
+      <span class="leg-arrow">›</span>
+      <span class="leg-pill tra">${SVG_ICONS.tra} 台鐵 新烏日 → 沙鹿</span>`,
     metroStation: 'A12', metroDir: 0, metroDur: 19,
     metroTitle: '桃園機場捷運', metroRoute: 'A12 機場第一航廈 → A18 高鐵桃園站',
     hsrFrom: '1020', hsrTo: '1040',
@@ -837,11 +1106,11 @@ const ROUTE_CONFIG = {
     toName: '桃園機場 A12', toSub: '機場第一航廈站',
     timeLabel: '沙鹿站出發時間',
     badges: `
-      <span class="leg-pill tra">台鐵 沙鹿 → 新烏日</span>
-      <span class="leg-sep">→</span>
-      <span class="leg-pill hsr">高鐵 台中 → 桃園</span>
-      <span class="leg-sep">→</span>
-      <span class="leg-pill metro">桃機捷 A18 → A12</span>`,
+      <span class="leg-pill tra">${SVG_ICONS.tra} 台鐵 沙鹿 → 新烏日</span>
+      <span class="leg-arrow">›</span>
+      <span class="leg-pill hsr">${SVG_ICONS.hsr} 高鐵 台中 → 桃園</span>
+      <span class="leg-arrow">›</span>
+      <span class="leg-pill metro">${SVG_ICONS.metro} 桃機捷 A18 → A12</span>`,
     metroStation: 'A18', metroDir: 1, metroDur: 19,
     metroTitle: '桃園機場捷運', metroRoute: 'A18 高鐵桃園站 → A12 機場第一航廈',
     hsrFrom: '1040', hsrTo: '1020',
@@ -879,6 +1148,8 @@ function toggleDirection() {
   $('legBadges').innerHTML = cfg.badges;
   $('timeline').innerHTML = '';
   $('kpiStrip').classList.add('hide');
+  $('ratioWrap').classList.add('hide');
+  $('ticketDivider').classList.add('hide');
   $('backupPanel').classList.add('hide');
   $('tableCard').classList.add('hide');
   setBannerState('', '已切換方向', `目前路線：${cfg.fromName} → ${cfg.toName}，請點擊查詢。`);
@@ -1053,14 +1324,11 @@ function deduplicate(list) {
   return [...map.values()].sort((a, b) => toMin(a.dep) - toMin(b.dep));
 }
 
-// 解析 TDX 桃園機場捷運時刻表
 function parseMetro(raw, cfg) {
   const list = [];
   for (const row of raw || []) {
-    // Direction 0: 往環北(南下A12->A18), Direction 1: 往台北(北上A18->A12)
     if (typeof row.Direction === 'number' && row.Direction !== cfg.metroDir) continue;
     const routeName = row.RouteName?.Zh_tw || row.TrainTypeName?.Zh_tw || '普通車';
-    // 一般直達車不停靠 A18，過濾未停靠站點（若資料有標註直達且非增停則略過）
     if (routeName.includes('直達') && !routeName.includes('A18')) continue;
 
     const times = row.Timetables || row.TimeTables || row.StationTimetables || [];
@@ -1079,7 +1347,6 @@ function parseMetro(raw, cfg) {
   return deduplicate(list);
 }
 
-// 解析 TDX 雙鐵 OD 時刻表
 function parseRailOD(raw, segName) {
   const list = [];
   for (const row of raw || []) {
@@ -1136,11 +1403,12 @@ function findNextTrains(list, afterTimeStr, count = 2) {
     .map(x => x.item);
 }
 
-function setBannerState(state, badgeText, titleText, subText) {
+function setBannerState(state, badgeText, titleText, subText, dateText = '') {
   const banner = $('summaryBanner');
-  banner.className = 'summary-banner' + (state ? ' ' + state : '');
+  banner.className = 'ticket-card' + (state ? ' ' + state : '');
   $('statusBadge').textContent = badgeText;
   $('resultTitle').textContent = titleText;
+  $('ticketDateTag').textContent = dateText;
   if (subText !== undefined) $('resultSub').textContent = subText;
 }
 
@@ -1149,12 +1417,12 @@ function buildStepHTML(cls, badge, train, stationText) {
   return `
     <div class="step-card ${cls}">
       <div class="step-top">
-        <span class="step-tag">${esc(badge)}</span>
+        <span class="step-tag">${SVG_ICONS[cls]} ${esc(badge)}</span>
         <span class="step-dur">行車 ${travelMins} 分鐘</span>
       </div>
       <div class="step-times">
         <span class="t-big">${esc(train.dep)}</span>
-        <span class="t-arrow">→</span>
+        <span class="t-line"></span>
         <span class="t-big">${esc(train.arr)}</span>
       </div>
       <div class="step-station">${esc(stationText)}</div>
@@ -1165,11 +1433,28 @@ function buildStepHTML(cls, badge, train, stationText) {
 function buildConnectorHTML(text, isTight) {
   return `
     <div class="transfer-connector">
-      <div class="connector-line"></div>
+      <div class="connector-track">
+        <div class="connector-line"></div>
+        <div class="connector-dot"></div>
+        <div class="connector-line"></div>
+      </div>
       <div class="connector-pill ${isTight ? 'tight' : ''}">
-        ${isTight ? '⚡' : '🚶'} ${esc(text)}
+        ${isTight ? '<span class="pulse-dot"></span>' : '🚶'} ${esc(text)}
       </div>
     </div>`;
+}
+
+function renderRatioBar(segments) {
+  const total = segments.reduce((acc, s) => acc + Math.max(1, s.mins), 0);
+  $('ratioBar').innerHTML = segments.map(s => {
+    const pct = ((Math.max(1, s.mins) / total) * 100).toFixed(1);
+    return `<div class="ratio-seg ${s.cls}" style="width:${pct}%" title="${esc(s.label)} ${s.mins}分"></div>`;
+  }).join('');
+  $('ratioLegend').innerHTML = segments
+    .filter(s => s.cls !== 'wait')
+    .map(s => `<span>● ${esc(s.label)} ${s.mins}分</span>`)
+    .join('');
+  $('ratioWrap').classList.remove('hide');
 }
 
 function filterTable(seg) {
@@ -1205,7 +1490,10 @@ async function searchPlan() {
   debugLogs = [];
   $('timeline').innerHTML = '';
   $('kpiStrip').classList.add('hide');
+  $('ratioWrap').classList.add('hide');
+  $('ticketDivider').classList.add('hide');
   $('backupPanel').classList.add('hide');
+  $('skeletonLoader').classList.remove('hide');
   setBannerState('', '查詢中…', '正在向 TDX 取得即時時刻表', '同步查詢桃園機捷、台灣高鐵與台鐵班次…');
 
   try {
@@ -1227,6 +1515,7 @@ async function searchPlan() {
     let leg1, leg2, leg3, wait1, wait2;
     let timelineHTML = '';
     const backups = [];
+    let ratioSegments = [];
 
     if (direction === 'outbound') {
       const mCandidates = findNextTrains(metro, startTime, 2);
@@ -1250,6 +1539,14 @@ async function searchPlan() {
         buildStepHTML('hsr', '第 2 段｜台灣高鐵', leg2, cfg.hsrRoute) +
         buildConnectorHTML(`步行 ${walk} 分至台鐵新烏日 + 候車 ${wait2} 分`, wait2 < 6) +
         buildStepHTML('tra', '第 3 段｜臺灣鐵路', leg3, cfg.traRoute);
+
+      ratioSegments = [
+        { cls: 'metro', label: '機捷', mins: dur(leg1.dep, leg1.arr) },
+        { cls: 'wait', label: '轉乘', mins: wait1 },
+        { cls: 'hsr', label: '高鐵', mins: dur(leg2.dep, leg2.arr) },
+        { cls: 'wait', label: '步行+轉乘', mins: walk + wait2 },
+        { cls: 'tra', label: '台鐵', mins: dur(leg3.dep, leg3.arr) }
+      ];
 
       if (hCandidates[1]) backups.push(`• 下一班高鐵：<b>${hCandidates[1].dep} → ${hCandidates[1].arr}</b>（${hCandidates[1].type}）`);
       if (tCandidates[1]) backups.push(`• 下一班台鐵：<b>${tCandidates[1].dep} → ${tCandidates[1].arr}</b>（${tCandidates[1].type}）`);
@@ -1276,11 +1573,20 @@ async function searchPlan() {
         buildConnectorHTML(`高鐵桃園轉乘機捷 A18｜預留 ${wait2} 分鐘`, wait2 < 8) +
         buildStepHTML('metro', '第 3 段｜桃園機捷', leg3, cfg.metroRoute);
 
+      ratioSegments = [
+        { cls: 'tra', label: '台鐵', mins: dur(leg1.dep, leg1.arr) },
+        { cls: 'wait', label: '步行+轉乘', mins: walk + wait1 },
+        { cls: 'hsr', label: '高鐵', mins: dur(leg2.dep, leg2.arr) },
+        { cls: 'wait', label: '轉乘', mins: wait2 },
+        { cls: 'metro', label: '機捷', mins: dur(leg3.dep, leg3.arr) }
+      ];
+
       if (hCandidates[1]) backups.push(`• 下一班高鐵：<b>${hCandidates[1].dep} → ${hCandidates[1].arr}</b>（${hCandidates[1].type}）`);
       if (mCandidates[1]) backups.push(`• 下一班機捷：<b>${mCandidates[1].dep} → ${mCandidates[1].arr}</b>（${mCandidates[1].type}）`);
     }
 
     lastPickedSet = new Set([leg1, leg2, leg3]);
+    $('skeletonLoader').classList.add('hide');
     $('timeline').innerHTML = timelineHTML;
 
     const totalMins = dur(startTime, leg3.arr);
@@ -1291,8 +1597,12 @@ async function searchPlan() {
       'ok',
       '✓ 最佳轉乘方案',
       `${leg1.dep} 出發 → ${leg3.arr} 抵達${cfg.toName.replace('台鐵', '')}`,
-      `自 ${startTime} 起算，全程共需 ${hrs > 0 ? hrs + ' 小時 ' : ''}${mins} 分鐘（含轉乘與步行）。`
+      `自 ${startTime} 起算，全程共需 ${hrs > 0 ? hrs + ' 小時 ' : ''}${mins} 分鐘（含轉乘與步行）。`,
+      date
     );
+
+    renderRatioBar(ratioSegments);
+    $('ticketDivider').classList.remove('hide');
 
     $('kpiTotal').innerHTML = `${totalMins}<span>分</span>`;
     $('kpiWait1Lbl').textContent = cfg.wait1Label;
@@ -1310,6 +1620,7 @@ async function searchPlan() {
     filterTable('ALL');
 
   } catch (err) {
+    $('skeletonLoader').classList.add('hide');
     setBannerState('bad', '查詢未完成', err.message, '請確認 TDX 金鑰是否正確，或開啟右上角「除錯」檢視 API 回應狀態。');
     logDebug('查詢失敗: ' + err.message);
   } finally {
